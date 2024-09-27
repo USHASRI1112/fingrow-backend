@@ -14,6 +14,11 @@ export const data = [
                 "title": "daily Expenditure",
                 "budgetAmount": 4000,
                 "spentTillNow": 2000
+            },
+            {
+                "title": "EMI",
+                "budgetAmount": 10000,
+                "spentTillNow": 2000
             }
         ],
         "savings": [
@@ -21,6 +26,7 @@ export const data = [
             { "title": "Vacation", "target": 15000, "current": 0 }
         ],
         "otherIncome":5000,
-        "totalIncome":25000
-    },
+        "totalIncome":30000,
+        "otherSavings":5000
+    }
 ]
