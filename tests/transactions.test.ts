@@ -1,10 +1,10 @@
-import { add, transaction } from "../src/transaction"
+import { transaction } from "../src/transaction"
 describe('Test for Transaction',()=>{
     it('Should check credit transfer',()=>{
-        expect(transaction("credit",2000)).toBe("Current balance is: 27000")
+        expect(transaction("credit",2000)).toBe("Current balance is: 32000")
     })
     it('Should check debit transfer',()=>{
-        expect(transaction("debit",27000)).toMatch("Current balance is: 0");
+        expect(transaction("debit",32000)).toMatch("Current balance is: 0");
     })
     it('Should check debit transfer when total income is zero',()=>{
         expect(transaction("debit", 1000)).toBe("Unable to debit as balance is 0")
