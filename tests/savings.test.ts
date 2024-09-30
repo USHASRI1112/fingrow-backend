@@ -14,6 +14,9 @@ describe('test for add savings', () => {
 })
 
 describe('Test for savings updation', () => {
+  it("Should not update as savings not present",()=>{
+    expect(updateSavings("Foo",2000)).toMatch('No savings already exist with this title')
+  });
   it('Should Not update current as savings are not sufficient',()=>{
     expect(updateSavings("Education",8000,7000)).toMatch("Can't save as savings are not sufficient");
   });
