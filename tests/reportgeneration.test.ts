@@ -14,4 +14,17 @@ describe('Test for report', () => {
     90% Target reached savings          : Vacation 
     **********************************************`)
   })
+  it('Should not match the report generated',()=>{
+    expect(report()).not.toMatch(`***************** SUMMARY REPORT *************
+    Total Income in this month          : 30000
+    Total Income from other Sources     : 5000
+    Total Savings in this month         : 5000
+    Budget Amount on all the categories : 25000
+    Total Amount spent on all categories: 100000
+    Total Target amount on all savings  : 25000
+    Total Amount saved on all savings   : 8000
+    90% Target reached savings count    : 1
+    90% Target reached savings          : Vacation 
+    **********************************************`)
+  })
 })
