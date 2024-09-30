@@ -29,6 +29,9 @@ export const updateSavings = (
     current?: number
 ) => {
     const index = data[0].savings.findIndex((saving) => saving.title === title);
+    if (index === -1) {
+        return "No savings already exist with this title";
+    } 
     if(current){
         if(current>data[0].otherSavings){
             return "Can't save as savings are not sufficient"
