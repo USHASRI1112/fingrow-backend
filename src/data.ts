@@ -22,7 +22,7 @@ export const data = [
             }
         ],
         "savings": [
-            { "title": "Emergency", "target": 10000, "current": 0 },
+            { "title": "Emergency", "target": 10000, "current": 8000 },
             { "title": "Vacation", "target": 15000, "current": 0 }
         ],
         "otherIncome":5000,
