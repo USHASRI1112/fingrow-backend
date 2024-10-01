@@ -1,6 +1,7 @@
 import { data } from "./data";
 
-export const budget = (
+export class budgetHandler {
+ budget = (
     name: string,
     budgetAmount?: number,
     spentTillNow?: number
@@ -55,7 +56,7 @@ export const budget = (
     }
 };
 
-export const addBudget = (
+ addBudget = (
     name: string,
     budgetAmount?: number,
     spentTillNow?: number
@@ -88,3 +89,5 @@ export const addBudget = (
         }
     }
 };
+
+}
