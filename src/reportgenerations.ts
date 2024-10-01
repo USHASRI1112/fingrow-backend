@@ -1,6 +1,7 @@
 import { data } from "./data";
 
-export const report = () => {
+export class Report{
+    report = () => {
     
     const totalIncome = data[0].totalIncome;
     const savingsAmount = data[0].otherSavings;
@@ -32,5 +33,4 @@ export const report = () => {
     `
 
 }
-
-console.log(report())
+}
