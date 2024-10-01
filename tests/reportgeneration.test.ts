@@ -1,8 +1,9 @@
-import { report } from "../src/reportgenerations"
+import { Report } from "../src/reportgenerations"
+const report = new Report();
 
 describe('Test for report', () => {
   it('Should match the report generated',()=>{
-    expect(report()).toMatch(`***************** SUMMARY REPORT *************
+    expect(report.report()).toMatch(`***************** SUMMARY REPORT *************
     Total Income in this month          : 30000
     Total Income from other Sources     : 5000
     Total Savings in this month         : 5000
@@ -15,7 +16,7 @@ describe('Test for report', () => {
     **********************************************`)
   })
   it('Should not match the report generated',()=>{
-    expect(report()).not.toMatch(`***************** SUMMARY REPORT *************
+    expect(report.report()).not.toMatch(`***************** SUMMARY REPORT *************
     Total Income in this month          : 30000
     Total Income from other Sources     : 5000
     Total Savings in this month         : 5000
