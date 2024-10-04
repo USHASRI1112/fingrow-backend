@@ -20,7 +20,8 @@ const savingsSchema = new Schema({
         current:{
             type:Number,
             required:true,
-        }
+        },
+        transactions: [{ type: Schema.Types.ObjectId, ref: "Transaction" }],
     }],
 })
 
