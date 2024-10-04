@@ -16,10 +16,11 @@ budgetRouter.get("/budget", async (req, res) => {
 
 budgetRouter.post("/budget/:username", async (req, res) => {
     try {
-        // req.body.categories.map(async (budget: any) => {
-            const result = await addBudget(req.params.username, req.body.categories);
-            console.log("Added",result);
-        // });
+        const result = await addBudget(
+            req.params.username,
+            req.body.categories
+        );
+        console.log("Added", result);
         res.send("Inserted budget succesfully");
     } catch (e) {
         res.send(e);
@@ -28,8 +29,8 @@ budgetRouter.post("/budget/:username", async (req, res) => {
 
 budgetRouter.put("/budget/:username", async (req, res) => {
     try {
-        await updateBudgetDetails(req.params.username, req.body);
-        res.send("Updates budget successfully");
+        const result = await updateBudgetDetails(req.params.username, req.body);
+        res.send(result);
     } catch (e) {
         res.send(e);
     }
