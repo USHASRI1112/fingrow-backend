@@ -29,8 +29,8 @@ savingsRouter.post('/savings/:username',async(req,res)=>{
 
 savingsRouter.put('/savings/:username',async(req,res)=>{
     try{
-        await updateSavings(req.params.username,req.body);
-        res.send("Updates savings successfully")
+        const result = await updateSavings(req.params.username,req.body);
+        res.send(result)
     }
     catch(e){
         res.send(e)
