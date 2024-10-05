@@ -1,37 +1,15 @@
 import express from "express";
-import { BudgetModel } from "../Collections/Budget";
-import { addBudget, updateBudgetDetails } from "../Updation/budget";
-import { UserModel } from "../Collections/User";
+import { Budget } from "../Classes/Budget";
 
 export const budgetRouter = express.Router();
 
-budgetRouter.get("/budget", async (req, res) => {
-    try {
-        const budgets = await BudgetModel.find();
-        res.send(budgets);
-    } catch (e) {
-        res.send("Error returning users");
-    }
-});
-
 budgetRouter.post("/budget/:username", async (req, res) => {
     try {
-        const result = await addBudget(
-            req.params.username,
-            req.body.categories
-        );
-        console.log("Added", result);
-        res.send("Inserted budget succesfully");
-    } catch (e) {
-        res.send(e);
-    }
-});
-
-budgetRouter.put("/budget/:username", async (req, res) => {
-    try {
-        const result = await updateBudgetDetails(req.params.username, req.body);
-        res.send(result);
-    } catch (e) {
-        res.send(e);
+        const budget = new Budget(req.params.username);
+        const {title, target } = req.body;
+        const result = await budget.createBudget(title, target);
+        res.send(result)
+    } catch (error:any) {
+        res.status(500).send('Error creating budget: ' + error.message);
     }
 });
