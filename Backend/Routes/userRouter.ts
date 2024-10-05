@@ -1,27 +1,17 @@
 import express from 'express'
-import { UserModel } from '../Collections/User';
-import { insertUser } from '../Insertion/Insertion';
-
+import { User } from '../Classes/User';
 export const userRouter = express.Router();
-
-userRouter.get('/users',async(req,res)=>{
-    try{
-        const users = await UserModel.find();
-        return users;
-    }
-    catch(e){
-        res.send("Error returning users")
-    }
-})
-
 
 userRouter.post('/users',async(req,res)=>{
     try{
-        await insertUser(req.body);
-        res.send("User inserted succesfully")
+        const { name, password, totalIncome, balance } = req.body;
+        const user = new User(name, password, totalIncome, balance);
+        const result = await user.create();
+        res.send(result)
     }
-    catch(e){
-        res.send(e);
-    }
+    catch(error:any){   
+        res.status(500).send('Error creating user: ' + error.message);
+    }   
 })
+
 
