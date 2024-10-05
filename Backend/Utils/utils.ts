@@ -1,5 +1,15 @@
 import * as fs from 'fs';
 import csv from 'csv-parser';
+import { Transaction } from '../Classes/Transactions';
+
+interface ITransaction {
+    title: string;
+    amount: number;
+    on: string; 
+    username: string;
+    date: Date;        
+    
+}
 
 export const readCSVFile  = async <T>(filepath:string): Promise<T[]> => {
     return new Promise((resolve,reject) => {
@@ -11,3 +21,24 @@ export const readCSVFile  = async <T>(filepath:string): Promise<T[]> => {
          })       
 }
 
+export const processCSV=async()=>{
+    try{
+        const file = 'Backend/transactions.csv'
+        const data = await readCSVFile<ITransaction>(file);
+        const processedData = data.map((transaction) => ({
+            ...transaction,
+            amount: Number(transaction.amount), 
+            date: new Date(transaction.date)     
+        }));
+        for(const item of processedData){
+            console.log(item)
+            const T = new Transaction(item.title,item.amount,item.on,item.username,item.date)
+            const result = await T.doTransaction();
+            console.log(result)
+        }
+        return "Added all transactions"
+    }
+    catch(e:any){
+        return  `Error occured: ${e.message}`
+    }
+}
