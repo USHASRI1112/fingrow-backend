@@ -3,6 +3,9 @@ import { budgetHandler } from "../src/budget";
 const budgetInstance = new budgetHandler()
 
 describe("Test for budget additions", () => { 
+    it("Should check budget already present",()=>{
+        expect(budgetInstance.addBudget("Food")).toMatch("Category already present")
+    })
     it("Should check whether necessary parameters are passed to add budget", () => {
         expect(budgetInstance.addBudget("Some Other")).toMatch(
             "Provide necessary details to add"
@@ -53,6 +56,9 @@ describe("Test for budget modifications", ()=>{
     it("Should not change Spent Amount", () => {
         expect(budgetInstance.budget("Food",undefined,6000)).toMatch("Can't update spent amount as summing up will be breater than budget Amount");
     });
+    // it("Should not change budget and Spent Amount as budget less than spent", () => {
+    //     expect(budgetInstance.budget("Food",1000,2000)).toMatch("Can't update budget Amount as it is less than total spent amount");
+    // });
 
 });
 
