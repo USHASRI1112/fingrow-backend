@@ -1,4 +1,3 @@
-import { Schema } from "mongoose";
 import { UserModel } from "../Collections/User";
 import { TransactionModel } from "../Collections/Transactions";
 import { SavingsModel } from "../Collections/Savings";
