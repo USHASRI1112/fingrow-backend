@@ -1,39 +1,15 @@
 import express from 'express'
-import { SavingsModel } from '../Collections/Savings';
-import { addSavings, updateSavings } from '../Updation/savings';
-
+import { Savings } from '../Classes/Savings';
 export const savingsRouter = express.Router();
 
-savingsRouter.get('/savings',async(req,res)=>{
-    try{
-        const savings = await SavingsModel.find();
-        res.send(savings)
-    }
-    catch(e){
-        res.send("Error returning users")
-    }
-})
-
-
 savingsRouter.post('/savings/:username',async(req,res)=>{
-    try{
-        console.log(req.body)
-        const result = await addSavings(req.params.username,req.body);
+    try {
+        const saving = new Savings(req.params.username);
+        const {title, target } = req.body;
+        const result = await saving.createSaving(title, target);
         res.send(result)
-    }
-    catch(e){
-        res.send(e);
-    }
-})
-
-
-savingsRouter.put('/savings/:username',async(req,res)=>{
-    try{
-        const result = await updateSavings(req.params.username,req.body);
-        res.send(result)
-    }
-    catch(e){
-        res.send(e)
+    } catch (error:any) {
+        res.status(500).send('Error creating saving: ' + error.message);
     }
 })
 
