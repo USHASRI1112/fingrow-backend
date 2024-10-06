@@ -4,13 +4,15 @@ import { Budget } from "./Budget";
 import { Savings } from "./Savings";
 
 export class Transaction{
+    transactionName:string
     title: string;
     amount:number;
     on:string;
     date:Date;
     username:string;
 
-    constructor(title:string,amount: number,on: string,username:string, date?:Date) {
+    constructor(transactionName:string,title:string,amount: number,on: string,username:string, date?:Date) {
+        this.transactionName=transactionName
         this.title=title;
         this.amount = amount;
         this.on = on;
@@ -20,13 +22,15 @@ export class Transaction{
 
     async doTransaction(){
         if(this.on==="budget"){
+            console.log("came to budget")
             const budget = new Budget(this.username)
-            const result = await budget.makeTransaction(this.title, this.amount,this.date)
+            const result = await budget.makeTransaction(this.transactionName,this.title, this.amount,this.date)
+            console.log(result)
             return result;
         }
         else if(this.on==="saving"){
             const saving = new Savings(this.username)
-            const result = await saving.makeTransaction(this.title, this.amount,this.date)
+            const result = await saving.makeTransaction(this.transactionName,this.title,this.amount,this.date)
             return result;
         }
         else if(this.on==="others"){
@@ -35,6 +39,7 @@ export class Transaction{
                 return "No user found"
             }
             const transaction = await TransactionModel.create({
+                transactionName:this.transactionName,
                 title: this.title,
                 amount: this.amount,
                 on:"others",
