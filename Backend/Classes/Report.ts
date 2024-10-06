@@ -57,7 +57,7 @@ export class Report {
                 usagePercentage: `${usagePercentage}%`,
             };
         });
-
+        console.log("summary", summary)
         return summary;
     }
 
@@ -70,7 +70,7 @@ export class Report {
         const savings = await SavingsModel.findOne({ userId: user._id });
 
         if (!savings) {
-            throw new Error(`Savings not found for user: ${this.username}`);
+            return(`Savings not found for user: ${this.username}`);
         }
 
         const progress = savings.savings.map((saving) => {
@@ -82,6 +82,7 @@ export class Report {
                 progressPercentage: `${progressPercentage}%`,
             };
         });
+        console.log("progress",progress)
 
         return progress;
     }

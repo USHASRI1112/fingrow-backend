@@ -39,7 +39,7 @@ export class Savings{
         return `Added saving goal ${title} successfully.`
     }
 
-    async makeTransaction(title:string, amount:number, date:Date){
+    async makeTransaction(transactionName:string,title:string, amount:number, date:Date){
         const user = await UserModel.findOne({name:this.username})
         if (!user) {
             return "User with the given username is not present";
@@ -62,6 +62,7 @@ export class Savings{
         }
         
         const transaction = await TransactionModel.create({
+            transactionName:transactionName,
             title: title,
             amount: amount,
             on:"saving",

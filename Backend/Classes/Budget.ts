@@ -42,9 +42,8 @@ export class Budget{
         return `Added budget ${title} successfully`
     }
 
-    async makeTransaction(title:string, amount:number, date:Date){
+    async makeTransaction(transactionName:string,title:string, amount:number, date:Date){
         const user = await UserModel.findOne({name:this.username});
-        console.log(user)
         if (!user) {
             return "User with the given username is not present";
         }
@@ -67,6 +66,7 @@ export class Budget{
         }
         
         const transaction = await TransactionModel.create({
+            transactionName:transactionName,
             title: title,
             amount: amount,
             on:"budget",
