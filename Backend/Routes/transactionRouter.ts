@@ -1,13 +1,16 @@
 import express from "express";
 import { Transaction } from "../Classes/Transactions";
 import { processCSV } from "../Utils/utils";
+import { TransactionModel } from "../Collections/Transactions";
+import { UserModel } from "../Collections/User";
 
 export const TransactionRouter = express.Router();
 
 TransactionRouter.post('/transaction/:username',async(req,res)=>{
-    const {title,amount,on,date} = req.body;
-    try {
-        const transaction = new Transaction(title,amount,on,req.params.username,date);
+    const {transactionName,category,amount,on,date} = req.body;
+    try { 
+        console.log(req.body)
+        const transaction = new Transaction(transactionName,category,parseInt(amount),on,req.params.username,date);
         const result = await transaction.doTransaction();
         res.send(result);
     } catch (error:any) {
@@ -23,5 +26,24 @@ TransactionRouter.post('/maketransactions',async(req,res)=>{
     }
     catch(e:any){
         res.send(`Error occured while adding Transactions ${e.message}`)
+    }
+})
+
+
+TransactionRouter.get('/getTransactions/:username',async(req,res)=>{
+    try{
+        const user = await UserModel.findOne({name:req.params.username});
+        if(!user){
+            res.send("No user found");
+            return ''
+        }
+        const transactions = await TransactionModel.find({userId:user._id}).sort({ date: -1 }).limit(5);
+        if(!transactions){
+            res.send("No transactions found")
+        }
+        res.send(transactions);
+    }
+    catch(e){
+        res.send(e);
     }
 })
