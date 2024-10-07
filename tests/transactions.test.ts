@@ -1,22 +1,44 @@
-import { TransactionHanlding } from "../src/transaction"
-const transaction = new TransactionHanlding();
+import { Transaction, transactions } from '../src/transaction';
+import { User, users } from '../src/user';
+import { budgets } from '../src/budget';
+import { Savings, savings } from '../src/saving';
 
-describe('Test for Transaction',()=>{
-    it('Should check credit transfer',()=>{
-        expect(transaction.transaction("credit",2000)).toBe("Current balance is: 32000")
-    })
-    it('Should check debit transfer',()=>{
-        expect(transaction.transaction("debit",32000)).toMatch("Current balance is: 0");
-    })
-    it('Should check debit transfer when total income is zero',()=>{
-        expect(transaction.transaction("debit", 1000)).toBe("Unable to debit as balance is 0")
-    })
-    it('Should check credit transfer',()=>{
-        expect(transaction.transaction("credit",2000)).toBe("Current balance is: 2000")
-    })
-    it('Should check debit transfer when total income is less the debit amount',()=>{
-        expect(transaction.transaction("debit", 3000)).toBe("Unable to debit since totalIncome is less than the provided amount")
-    })
-})
+describe('Transaction Class', () => {
+    beforeEach(() => {
+        transactions.length = 0;
+        users.length = 0;
+        budgets.length = 0;
+        savings.length = 0;
+    });
+
+    console.log(users);
+    it('should not perform transaction if the user is not found', () => {
+        const transaction = new Transaction('debit', 'Test Transaction', 100, 'others', 'mammu');
+        const result = transaction.doTransaction();
+        expect(result).toBe('User not found.');
+    });
+
+    it('should successfully add income in a transaction', async() => {
+        const user = new User('Mammu', '1234', 500, 500);
+        await user.create();
+        const transaction = new Transaction('credit', 'Salary', 200, 'others', 'Mammu');
+        const result = transaction.doTransaction();
+        expect(result).toBe('Transaction made successfully.');
+        expect(user.totalIncome).toBe(700);
+        expect(user.balance).toBe(700);
+        expect(transactions).toHaveLength(1);
+    });
 
 
+    it('should record transaction in savings if found', () => {
+        const user = new User('Nikitha', '1234', 500, 500);
+        users.push(user);
+        const saving = new Savings('Nikitha');
+        savings.push(saving);
+        saving.createGoal('Vacation', 1000);
+        const transaction = new Transaction('credit', 'Vacation', 200, 'saving', 'Nikitha');
+        const result = transaction.doTransaction();
+        expect(result).toBe('Transaction recorded in savings.');
+        expect(saving.goals[0].current).toBe(200);
+    });
+});

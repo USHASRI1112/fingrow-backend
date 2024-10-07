@@ -1,60 +1,69 @@
-import { budgetHandler } from "../src/budget";
+import { Budget, budgets } from '../src/budget';
+import { Transaction } from '../src/transaction';
+import { User, users } from '../src/user';
 
-const budgetInstance = new budgetHandler()
-
-describe("Test for budget additions", () => { 
-    it("Should check whether necessary parameters are passed to add budget", () => {
-        expect(budgetInstance.addBudget("Some Other")).toMatch(
-            "Provide necessary details to add"
-        );
-    });
-    it("Should add category as savings are sufficient", () => {
-        expect(budgetInstance.addBudget("Shopping",3000,0)).toHaveLength(
-            6
-        );
-    });
-    it("Should not add category as income is not sufficient", () => {
-        expect(budgetInstance.addBudget("Shopping2",3000,0)).toMatch(
-            "Total amount in account in accurate error"
-        );
-    }); 
-    it("Should not add category as budget less than spent amount", () => {
-        expect(budgetInstance.addBudget("Shopping2",1000,3000)).toMatch(
-            "Budget Amount for this category is less that Spent: Updating not possible"
-        );
-    });
-})
-
-describe("Test for budget modifications", ()=>{
-    it("Should handle no necessary providing of details", () => {
-        expect(budgetInstance.budget("Food")).toMatch("Provide neccessary values");
-    });
-    it("Should respond appropriately with unknown category", () => {
-        expect(budgetInstance.budget("Foo", 7000, 4000)).toMatch("Category not found");
-    });
-    it("Should give amount inaccurate", () => {
-        expect(budgetInstance.budget("Food", 7000)).toMatch("Total amount in account in accurate error");
-    });
-    it("Should handle budget less than spent amount", () => {
-        expect(budgetInstance.budget("Food",-4000)).toMatch("Can't update budget Amount as it is less than total spent amount");
-    });
-    it("Should change budget", () => {
-        expect(budgetInstance.budget("Food",1000)).toBe(9000);
-    });
-    it("Should change budget and Spent Amount", () => {
-        expect(budgetInstance.budget("Food",1000,200)).toMatch("10000,5200");
-    });
-    it("Should change budget and Spent Amount", () => {
-        expect(budgetInstance.budget("Food",1000,200)).toMatch("Total amount in account in accurate error");
-    });
-    it("Should change Spent Amount", () => {
-        expect(budgetInstance.budget("Food",undefined,200)).toBe(5400);
-    });
-    it("Should not change Spent Amount", () => {
-        expect(budgetInstance.budget("Food",undefined,6000)).toMatch("Can't update spent amount as summing up will be breater than budget Amount");
+describe('Budget Class', () => {
+    const dummyBudget = new Budget('UshaSri');
+    beforeAll(async() => {
+        const dummyUser = new User('UshaSri','1234',1000,1000);
+        await dummyUser.create();
     });
 
+    it('should create a new budget for the user', () => {
+        const budget = new Budget('usha');
+        expect(budget.username).toBe('usha');
+        expect(budgets).toContain(budget);
+    });
+
+    it('should create a new category in the budget', () => {
+        const budget = new Budget('mammu');
+        const result = budget.createCategory('Groceries', 500);
+        
+        expect(result).toBe("Category 'Groceries' created successfully in the budget for user mammu.");
+        expect(budget.categories).toHaveLength(1);
+        expect(budget.categories[0].title).toBe('Groceries');
+        expect(budget.categories[0].target).toBe(500);
+        expect(budget.categories[0].spent).toBe(0);
+    });
+
+    it('should not allow duplicate categories', () => {
+        dummyBudget.createCategory('Groceries', 500);
+        const result = dummyBudget.createCategory('Groceries', 500);
+        expect(result).toBe("Category 'Groceries' already exists for user UshaSri.");
+    });
+
+     it('should return an error when user is not found', () => {
+        const transaction = new Transaction('veggies', 'Groceries', 100,'budget','mammu',new Date("2024-10-2"));
+        const result = dummyBudget.makeTransaction(transaction);
+        expect(result).toBe("No user present");
+    });
+
+
+    it('should return an error when making a transaction without a category', () => {
+        const transaction = new Transaction('veggies', 'Dairy', 100,'budget','UshaSri',new Date("2024-10-2"));
+        const result = transaction.doTransaction();
+        expect(result).toBe("Category not found. Can't make transaction");
+    });
+
+    it('should return an error if transaction exceeds category target', () => {
+        const transaction = new Transaction('veggies', 'Groceries', 700,'budget','UshaSri',new Date("2024-10-2"));
+        const result = dummyBudget.makeTransaction(transaction);
+        expect(result).toBe("Transaction exceeds category target.");
+    });
+
+    it('should not allow a transaction if the user has insufficient balance', () => {
+        const transaction = new Transaction('veggies', 'Groceries', 1200,'budget','UshaSri',new Date("2024-10-2"));
+        const result = dummyBudget.makeTransaction(transaction);
+        expect(result).toBe("Amount insufficient");
+        expect(dummyBudget.categories[0].spent).toBe(0);
+    });
+
+    it('should update spent amount and user balance after a valid transaction', () => {
+        dummyBudget.createCategory("Dairy",600)
+        const transaction = new Transaction('veggies', 'Groceries', 300,'budget','UshaSri',new Date("2024-10-2"));
+        const result = dummyBudget.makeTransaction(transaction);
+        expect(result).toBe("Transaction recorded in budget.");
+        expect(dummyBudget.categories[0].spent).toBe(300);
+        expect(dummyBudget.categories[0].transactions).toContain(transaction);
+    });
 });
-
-
-
