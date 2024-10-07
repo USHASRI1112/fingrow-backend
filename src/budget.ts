@@ -1,93 +1,66 @@
-import { data } from "./data";
+import { users } from "./user";
+import { Transaction } from "./transaction";
+export const budgets: Budget[] = [];
 
-export class budgetHandler {
- budget = (
-    name: string,
-    budgetAmount?: number,
-    spentTillNow?: number
-) => {
-    const index = data[0].categories.findIndex((item) => item.title === name);
-    if (!spentTillNow && !budgetAmount) {
-        return "Provide neccessary values";
-    }
-    if (index === -1) {
-        return "Category not found";
-    } else {
-        if (budgetAmount) {
-            if(budgetAmount>data[0].otherSavings){
-                return "Total amount in account in accurate error"
-            }
-        }
-        if(budgetAmount && !spentTillNow){
-            if (
-                budgetAmount + data[0].categories[index].budgetAmount <
-                data[0].categories[index].spentTillNow 
-            ) {
-                return "Can't update budget Amount as it is less than total spent amount";
-            } else {
-                data[0].categories[index].budgetAmount += budgetAmount;
-                data[0].otherSavings-=budgetAmount;
-                return data[0].categories[index].budgetAmount
-            }
-        }
-        if(budgetAmount && spentTillNow) {
-            if (
-                budgetAmount + data[0].categories[index].budgetAmount <
-                data[0].categories[index].spentTillNow + spentTillNow-1
-            ) {
-                return "Can't update budget Amount as it is less than total spent amount";
-            } else {
-                data[0].categories[index].budgetAmount += budgetAmount;
-                data[0].categories[index].spentTillNow += spentTillNow;
-                data[0].otherSavings-=budgetAmount;
-                return `${data[0].categories[index].budgetAmount},${data[0].categories[index].spentTillNow}`
-            }
-            
-        }
-        if(spentTillNow && !budgetAmount) {
-            if(data[0].categories[index].spentTillNow+spentTillNow>data[0].categories[index].budgetAmount){
-                return "Can't update spent amount as summing up will be breater than budget Amount";
-            }
-            else{
-                data[0].categories[index].spentTillNow+= spentTillNow;
-                return data[0].categories[index].spentTillNow;
-            }
-        }
-    }
-};
+export class Budget {
+    username: string;
+    categories: {
+        title: string;
+        target: number;
+        spent: number;
+        transactions: Transaction[];
+    }[] = [];
 
- addBudget = (
-    name: string,
-    budgetAmount?: number,
-    spentTillNow?: number
-) => {
-    const index = data[0].categories.findIndex((item) => item.title === name);
-    if (index != -1) {
-        return "Category already present";
-    } else {
-        if (!budgetAmount) {
-            return "Provide necessary details to add";
-        }
-        if (!spentTillNow) {
-            spentTillNow = 0;
-        }
-        if (data[0].otherSavings < budgetAmount) {
-            return "Total amount in account in accurate error";
-        } else {
-            if (budgetAmount < spentTillNow) {
-                return "Budget Amount for this category is less that Spent: Updating not possible";
-            }
-            data[0].categories.push({
-                title: name,
-                budgetAmount: budgetAmount,
-                spentTillNow: spentTillNow,
-            });
-            data[0].otherSavings = data[0].otherSavings - budgetAmount;
-            data[0].totalIncome =
-                data[0].income + data[0].otherIncome + data[0].otherSavings;
-            return data[0].categories;
-        }
+    constructor(username: string) {
+        this.username = username;
+        budgets.push(this);
     }
-};
 
+    createCategory(title: string, target: number) {
+        let userBudget = budgets.find(
+            (budget) => budget.username === this.username
+        );
+        if (!userBudget) {
+            userBudget = new Budget(this.username);
+        }
+        const existingCategory = userBudget.categories.find(
+            (cat) => cat.title === title
+        );
+
+        if (existingCategory) {
+            return `Category '${title}' already exists for user ${this.username}.`;
+        }
+        userBudget.categories.push({ title, target, spent: 0, transactions: [] });
+        return `Category '${title}' created successfully in the budget for user ${this.username}.`;
+    }
+
+    makeTransaction(transaction: Transaction) {
+        const user = users.find(user=>user.name===transaction.username)
+        if(!user){
+            return "No user present"
+        }
+        
+        const budget = budgets.find(budget=>budget.username===transaction.username);
+        if(!budget){
+            return "can't make transaction as no budget"
+        }
+        const category = budget.categories.find(
+            (cat) => cat.title === transaction.title
+        );
+        if (!category) {
+            return "Category not found. Can't make transaction";
+        }
+
+        if(transaction.amount>user.balance){
+            return 'Amount insufficient'
+        }
+        if (transaction.amount > category.target - category.spent) {
+            return "Transaction exceeds category target.";
+        }
+
+        category.spent += transaction.amount;
+        user.balance-=transaction.amount;
+        category.transactions.push(transaction);
+        return "Transaction recorded in budget.";
+    }
 }

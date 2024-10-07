@@ -1,69 +1,58 @@
-import { data } from "./data";
+import { Transaction } from "./transaction";
+import { users } from "./user";
 
+export const  savings: Savings[]=[]
 export class Savings {
-    addSavings = (title: string, targetAmount: number, current?: number) => {
-        const index = data[0].savings.findIndex(
-            (saving) => saving.title === title
-        );
-        if (index != -1) {
-            return "Savings already exist with this title";
-        } else {
-            if (!current) {
-                current = 0;
-            }
-            if (current >= 0.9 * targetAmount) {
-                console.log("Hurray You have saved 90% of the target amount");
-            }
-            data[0].savings.push({
-                title: title,
-                target: targetAmount,
-                current: current,
-            });
-            return data[0].savings;
-        }
-    };
+    username: string;
+    goals: { title: string; target: number; current: number; transactions: Transaction[] }[] = [];
 
-    updateSavings = (title: string, targetAmount: number, current?: number) => {
-        const index = data[0].savings.findIndex(
-            (saving) => saving.title === title
+    constructor(username: string) {
+        this.username = username;
+        savings.push(this)
+    }
+
+    createGoal(title: string, target: number) {
+        let usersaving = savings.find(
+            (saving) => saving.username === this.username
         );
-        if (index === -1) {
-            return "No savings already exist with this title";
+        if (!usersaving) {
+            usersaving = new Savings(this.username);
         }
-        if (current) {
-            if (current > data[0].otherSavings) {
-                return "Can't save as savings are not sufficient";
-            } else {
-                if (
-                    data[0].savings[index].target + targetAmount <
-                    data[0].savings[index].current + current
-                ) {
-                    return "Can't save as target Amount is becoming less that current";
-                } else {
-                    data[0].savings[index].target += targetAmount;
-                    data[0].savings[index].current += current;
-                    data[0].otherSavings = data[0].otherSavings - current;
-                    if (
-                        data[0].savings[index].current >=
-                        0.9 * data[0].savings[index].target
-                    ) {
-                        console.log(
-                            "Hurray You have saved 90% of the target amount"
-                        );
-                    }
-                    return `${data[0].savings[index].target},${data[0].savings[index].current}`;
-                }
-            }
-        } else {
-            if (
-                data[0].savings[index].target + targetAmount <
-                data[0].savings[index].current
-            ) {
-                return "Can't update target amount as already amount is saved";
-            } else {
-                data[0].savings[index].target += targetAmount;
-                return data[0].savings[index].target;
-            }
+        const esaving = usersaving.goals.find(
+            (goal) => goal.title === title
+        );
+
+        if (esaving) {
+            return `saving '${title}' already exists for user ${this.username}.`;
         }
-    };
+        usersaving.goals.push({ title, target, current: 0, transactions: [] });
+        return `Savings Goal '${title}' created successfully in the savings for user ${this.username}.`;
+    }
+
+    makeTransaction(transaction: Transaction) {
+        const user = users.find(user=>user.name===transaction.username)
+        if(!user){
+            return "No user present"
+        }
+        const saving = savings.find(saving=>saving.username===transaction.username);
+        if(!saving){
+            return "can't make transaction as no saving"
+        }
+        const goal = saving.goals.find(goal=>goal.title===transaction.title)
+        if (!goal) {
+            return "Goal not found. Can't make transaction";
+        }
+
+        if(transaction.amount>user.balance){
+            return 'Amount insufficient'
+        }
+
+        if (transaction.amount > goal.target - goal.current) {
+            return "Transaction exceeds savings target.";
+        }
+        goal.current += transaction.amount;
+        user.balance-=transaction.amount;
+        goal.transactions.push(transaction);
+        return "Transaction recorded in savings.";
+    }
 }

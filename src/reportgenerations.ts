@@ -1,36 +1,57 @@
-import { data } from "./data";
+import { budgets } from "./budget";
+import { savings } from "./saving";
+import { transactions } from "./transaction";
+import { users } from "./user";
 
-export class Report{
-    report = () => {
-    
-    const totalIncome = data[0].totalIncome;
-    const savingsAmount = data[0].otherSavings;
-    const savings = data[0].savings
-    const otherIncome = data[0].otherIncome;
-    const categories = data[0].categories
+export class Report {
+    username: string;
 
-    const categorySum = categories.reduce((s,category)=>category.budgetAmount+s,0);
-    const categorySpent = categories.reduce((s,category)=>category.spentTillNow+s,0);
+    constructor(username: string) {
+        this.username = username;
+    }
 
-    const savingsSum = savings.reduce((s,saving)=>s+saving.target,0);
-    const savingsSaved = savings.reduce((s,saving)=>s+saving.current,0);
+    totalIncomeAndExpenses() {
+        const user = users.find(u => u.name === this.username);
+        if (!user) {
+            return "User not found.";
+        }
+        let totalIncome=0;
+        let totalExpenses=0;
+        transactions.map(
+            (transaction) => {
+                if (transaction.title === 'budget') {
+                    totalIncome += transaction.amount;
+                } else if (transaction.title === 'saving') {
+                    totalExpenses += transaction.amount;
+                }
+            },
+        );
+        return { totalIncome, totalExpenses };
+    }
 
-    const savings90Count = savings.reduce((s,saving)=>s + `${saving.current >= 0.90*saving.target}` ? 1 : 0 ,0)
-    const savings90 = savings.reduce((s,saving)=>s + `${saving.current >= 0.90*saving.target}` ? `${saving.title} ` : `` ,'')
+    budgetUsageSummary() {
+        const budget = budgets.find(b => b.username === this.username);
+        if (!budget) {
+            return "Budget not found.";
+        }
+        return budget.categories.map(cat => ({
+            title: cat.title,
+            target: cat.target,
+            spent: cat.spent,
+            usagePercentage: ((cat.spent / cat.target) * 100).toFixed(2) + "%"
+        }));
+    }
 
-    return `
-    ***************** SUMMARY REPORT *************
-    Total Income in this month          : ${totalIncome}
-    Total Income from other Sources     : ${otherIncome}
-    Total Savings in this month         : ${savingsAmount}
-    Budget Amount on all the categories : ${categorySum}
-    Total Amount spent on all categories: ${categorySpent}
-    Total Target amount on all savings  : ${savingsSum}
-    Total Amount saved on all savings   : ${savingsSaved}
-    90% Target reached savings count    : ${savings90Count}
-    90% Target reached savings          : ${savings90}
-    **********************************************
-    `
-
-}
+    savingsProgress() {
+        const saving = savings.find(s => s.username === this.username);
+        if (!saving) {
+            return "Savings not found.";
+        }
+        return saving.goals.map(goal => ({
+            title: goal.title,
+            target: goal.target,
+            current: goal.current,
+            progressPercentage: ((goal.current / goal.target) * 100).toFixed(2) + "%"
+        }));
+    }
 }
