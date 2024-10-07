@@ -149,7 +149,7 @@ describe('Checking budget transaction functionality',()=>{
         expect(res.msg).toMatch("Can't make a transaction as insufficient funds");
     });
 
-    it('Should not make transaction as insufficient funds',async()=>{
+    it('Should not make transaction as exceeding target',async()=>{
         const res = {
             status: 500,
             msg: "Can't do transaction as it is exceeding target amount",
