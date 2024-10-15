@@ -15,10 +15,17 @@ This Project mainly focuses on the application of test driven development.
 **Summary Report of the Account:** A report statement which has all the details related to the account including transactions, expenses and progress of the savings.
 
 **Tracker:** A system where the savings and budget are tracked and indicates a messages if reached 90% of the target.
+
+**Transactions from file:** Transactions will be stored in a file and it is read and all the transactions in the csv file mentioned will be implemented.
  
 ## TechStack
+Make sure you have the following installed on your machine:
 - Typescript
-- jest
+- Mongo DB
+- Mongoose
+- Jest
+- Node
+- Express
 
 ## Environment Setup
 
@@ -26,25 +33,18 @@ Refer to the official documentation of the jest with typescript:
 
 - [Get Started](https://jestjs.io/docs/getting-started)
 
-## Prerequisites
-
-Make sure you have the following installed on your machine:
-
-- Node.js
-- Type Script
-- Jest
 
 ## Installation
 
 1. Clone the repository:
 
    ```bash 
-   git clone [text](https://github.com/ushasri2645/finGrow/tree/fingrow-1)
+   git clone https://github.com/ushasri2645/finGrow/tree/fingrow-2
 
 2.  Navigate to the project directory:
 
     ```bash
-    cd fingrow-1
+    cd fingrow-2
 
 3. Install the dependencies:
 
@@ -52,13 +52,7 @@ Make sure you have the following installed on your machine:
     npm install
 
 ## Running the App
-    To run the app:
-
-    ```bash
     npm run dev
-
-
-## Running Tests:
-  To test 
-```bash
-npm test
+    
+## Running the Tests
+    npm test
