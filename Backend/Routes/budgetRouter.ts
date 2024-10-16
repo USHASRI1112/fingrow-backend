@@ -6,10 +6,18 @@ export const budgetRouter = express.Router();
 budgetRouter.post("/budget/:username", async (req, res) => {
     try {
         const budget = new Budget(req.params.username);
-        const {title, target } = req.body;
+        const { title, target } = req.body;
+        if (!title || !target) {
+            res.status(400).send("Form Incomplete");
+            return;
+        }
         const result = await budget.createBudget(title, target);
-        res.send(result)
-    } catch (error:any) {
-        res.status(500).send('Error creating budget: ' + error.message);
+        if (result === `Added budget ${title} successfully`) {
+            res.status(200).send(result);
+        } else {
+            res.status(500).send(`Error adding budget`);
+        }
+    } catch (error: any) {
+        res.status(500).send("Error creating budget: " + error.message);
     }
 });
