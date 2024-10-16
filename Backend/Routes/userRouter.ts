@@ -8,10 +8,17 @@ userRouter.post('/users',async(req,res)=>{
         const { name, password, totalIncome, balance } = req.body;
         const user = new User(name, password, totalIncome, balance);
         const result = await user.create();
-        res.send(result)
+        if (result === "User Created Succesfully") {
+            res.status(200).send(result);
+            return;
+        } else {
+            res.status(500).json({ message: "Error creating user" });
+            return;
+        }
     }
     catch(error:any){   
         res.status(500).json({ message: 'Error creating user: ' + error.message });
+        return;
     }   
 })
 
@@ -22,16 +29,20 @@ userRouter.post('/users/:username',async(req,res)=>{
         const password = req.body.password;
         const user= await UserModel.findOne({name:username});
         if(!user){
-            res.send("User not found");
+            res.status(404).send("User not found");
+            return;
         }
-        if(user&& user.password===password){
-            res.send(user);
+        if(user && user.password===password){
+            res.status(200).send(user);
+            return;
         }
         else{
-            res.status(500).send("Invalid Credentials")
+            res.status(401).send("Invalid Credentials: UnAuthorised")
+            return;
         }
     }
     catch(e){
-        res.status(500).send("Something went wrong")
+        res.status(500).send("Something went wrong");
+        return;
     }
 })
