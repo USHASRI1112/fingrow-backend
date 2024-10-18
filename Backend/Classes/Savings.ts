@@ -33,7 +33,6 @@ export class Savings{
             "title":title,
             "target":target,
             "current":0,
-            "transactions":[]
         })
         await saving.save();
         return `Added saving goal ${title} successfully.`
@@ -73,7 +72,6 @@ export class Savings{
 
         await transaction.save();
         saving.savings[index].current += amount;
-        saving.savings[index].transactions.push(transaction._id)
         user.balance -= amount;
 
         await saving.save();

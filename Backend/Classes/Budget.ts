@@ -36,7 +36,6 @@ export class Budget{
             "title":title,
             "target":target,
             "spent":0,
-            "transactions":[]
         })
         await budget.save();
         return `Added budget ${title} successfully`
@@ -77,7 +76,6 @@ export class Budget{
         await transaction.save();
 
         budget.categories[index].spent += amount;
-        budget.categories[index].transactions.push(transaction._id)
         user.balance -= amount;
 
         await budget.save();
