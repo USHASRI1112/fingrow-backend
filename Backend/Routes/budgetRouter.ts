@@ -18,6 +18,6 @@ budgetRouter.post("/budget/:username", async (req, res) => {
             res.status(500).send(`Error adding budget`);
         }
     } catch (error: any) {
-        res.status(500).send("Error creating budget: " + error.message);
+        throw new Error("Error creating budget: " + error.message);
     }
 });

@@ -18,8 +18,7 @@ savingsRouter.post('/savings/:username',async(req,res)=>{
             return;
         }
     } catch (error:any) {
-        res.status(500).send('Error creating saving: ' + error.message);
-        return;
+       throw new Error('Error creating saving: ' + error.message);
     }
 })
 

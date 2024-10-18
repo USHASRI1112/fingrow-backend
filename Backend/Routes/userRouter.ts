@@ -17,8 +17,7 @@ userRouter.post('/users',async(req,res)=>{
         }
     }
     catch(error:any){   
-        res.status(500).json({ message: 'Error creating user: ' + error.message });
-        return;
+        throw new Error('Error creating user: ' + error.message);
     }   
 })
 

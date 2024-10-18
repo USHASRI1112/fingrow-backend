@@ -14,7 +14,7 @@ TransactionRouter.post('/transaction/:username',async(req,res)=>{
         const result = await transaction.doTransaction();
         res.send(result);
     } catch (error:any) {
-        res.status(500).send('Error making transaction: ' + error.message);
+        throw new Error('Error making transaction: ' + error.message);
     }
 })
 
@@ -25,7 +25,7 @@ TransactionRouter.post('/maketransactions',async(req,res)=>{
         res.send(result);
     }
     catch(e:any){
-        res.send(`Error occured while adding Transactions ${e.message}`)
+        throw new Error(`Error occured while adding Transactions ${e.message}`)
     }
 })
 
@@ -43,7 +43,7 @@ TransactionRouter.get('/getTransactions/:username',async(req,res)=>{
         }
         res.send(transactions);
     }
-    catch(e){
-        res.send(e);
+    catch(e:any){
+        throw new Error("Error occured"+e.message);
     }
 })
