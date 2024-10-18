@@ -1,5 +1,5 @@
 import axios from 'axios'
-const API_URL = `http://localhost:3000/api`;
+const API_URL = `http://localhost:5050/api`;
 jest.mock("axios");
 
 describe("Checking transaction functionality",()=>{
@@ -42,4 +42,24 @@ describe("Checking transaction functionality",()=>{
         expect(response.data).toEqual(undefined);
         expect(res.msg).toMatch("Succesfully transaction made")
     })
+
+    it('Should not do transaction as server issue',async()=>{
+        const errorMessage = "Something went wrong";
+        (axios.post as jest.Mock).mockRejectedValue(new Error(errorMessage));
+
+        const transaction = {
+            title:"Food",
+            amount:500,
+            on:"others",
+            date:new Date("2024-10-02"),
+            type:"credit",
+        };
+        try{
+            await axios.post(`${API_URL}/transaction/usha`, transaction);
+        }
+        catch(e:any){
+            expect(e.message).toMatch("Something went wrong")
+        }
+    })
+
 })

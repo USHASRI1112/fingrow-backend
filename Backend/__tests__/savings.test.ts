@@ -1,5 +1,5 @@
 import axios from 'axios'
-const API_URL = `http://localhost:3000/api`;
+const API_URL = `http://localhost:5050/api`;
 jest.mock("axios");
 
 describe("Checking Saving Goal creation functionality",()=>{
@@ -70,11 +70,11 @@ describe("Checking Saving Goal creation functionality",()=>{
         };
         (axios.post as jest.Mock).mockResolvedValue(res);
 
-        const budget = {
+        const goal = {
             title:"Groceries",
             target:2000
         };
-        const response = await axios.post(`${API_URL}/budget/usha`, budget);
+        const response = await axios.post(`${API_URL}/savings/usha`, goal);
         expect(response.status).toBe(200);
         expect(response.data).toEqual({
             "title":"Self",
@@ -83,6 +83,23 @@ describe("Checking Saving Goal creation functionality",()=>{
             "transactions":[]
         });
         expect(res.msg).toMatch("Added Self successfully");
+    });
+
+    it("Should not add saving goal as server issue", async () => {
+        const errorMessage = "Something went wrong";
+        (axios.post as jest.Mock).mockRejectedValue(new Error(errorMessage));
+
+        const goal = {
+            title:"Groceries",
+            target:2000
+        };
+
+        try{
+            const response = await axios.post(`${API_URL}/savings/usha`, goal);
+        }
+        catch(error:any){
+            expect(error.message).toBe("Something went wrong");
+        }
     });
 })
 
