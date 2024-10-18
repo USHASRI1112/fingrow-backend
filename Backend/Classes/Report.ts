@@ -21,19 +21,26 @@ export class Report {
         });
         let totalIncome=0;
         let totalExpenses=0;
+        let income:any=[]
+        let expenses:any=[]
         transactions.map(
             (transaction) => {
                 if (transaction.type === 'credit') {
                     totalIncome += transaction.amount;
+                    income.push(transaction)
                 } else if (transaction.type === 'debit') {
                     totalExpenses += transaction.amount;
+                    expenses.push(transaction)
                 }
             },
         );
         const report={
             "totalIncome":totalIncome,
-            "totalExpenses":totalExpenses
+            "totalExpenses":totalExpenses,
+            "income":income,
+            "expenses":expenses
         }
+        console.log(report)
         return report;
     }
 
