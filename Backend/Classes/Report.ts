@@ -28,7 +28,7 @@ export class Report {
                 if (transaction.type === 'credit') {
                     totalIncome += transaction.amount;
                     income.push(transaction)
-                } else if (transaction.type === 'debit') {
+                }  else{
                     totalExpenses += transaction.amount;
                     expenses.push(transaction)
                 }
