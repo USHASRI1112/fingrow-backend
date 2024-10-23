@@ -1,10 +1,21 @@
 import axios from "axios";
+import { UserModel } from "../Collections/User";
+import { User } from "../Classes/User";
+import mongoose from "mongoose";
 const API_URL = `http://localhost:5050/api`;
 jest.mock("axios");
 
 describe("Checking post request of user", () => {
     beforeEach(() => {
         jest.clearAllMocks();
+    });
+
+    it('should create a user successfully', async () => {
+        const saveMock = jest.spyOn(UserModel.prototype, 'save').mockResolvedValue('User Created Succesfully');
+        const user = new User('Usha', '1234', 10000, 10000); 
+        const result = await user.create();
+        expect(saveMock).toHaveBeenCalled();
+        expect(result).toBe('User Created Succesfully');
     });
 
     it("Should succesfully create a user and returm success message", async () => {
