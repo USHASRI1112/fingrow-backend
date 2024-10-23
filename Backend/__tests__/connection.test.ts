@@ -18,12 +18,14 @@ describe("MongoDB Connection", () => {
 
     it("should fail to connect and throw an error", () => {
         const errorMessage = "Database connection failed";
-        (mongoose.createConnection as jest.Mock).mockRejectedValue(new Error(errorMessage));
-
+        (mongoose.createConnection as jest.Mock).mockImplementation(() => {
+            throw new Error(errorMessage);
+        });
         try {
-            const config = require("./../Config/Config");
+            const { connectToDatabase } = require("./../Config/Config");
+            connectToDatabase();  
         } catch (error: any) {
-            expect(error.message).toBe(errorMessage);
+            expect(error.message).toBe("Database connection failed: " + errorMessage);
         }
     });
 
