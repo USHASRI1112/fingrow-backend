@@ -38,6 +38,8 @@ export class Budget{
             "spent":0,
         })
         await budget.save();
+        user.balance -= target;
+        await user.save();
         return `Added budget ${title} successfully`
     }
 
@@ -74,7 +76,7 @@ export class Budget{
             userId:user._id
         });
         await transaction.save();
-
+        console.log("Transaction saved")
         budget.categories[index].spent += amount;
         user.balance -= amount;
 
@@ -99,7 +101,7 @@ export class Budget{
         if (index===-1) {
             return `Category "${title}" does not  exists. Can't make transactions.`;
         }
-        if(amount<user.balance){
+        if(amount>user.balance){
             return `Can't make a transaction as insufficient funds`;
         }
         if(amount < budget.categories[index].spent){
