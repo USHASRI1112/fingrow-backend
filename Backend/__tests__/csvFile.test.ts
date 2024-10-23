@@ -1,48 +1,65 @@
 import fs from 'fs';
 import csv from 'csv-parser';
 import { Transaction } from '../Classes/Transactions';
-
-
-jest.mock('./../Utils/utils', () => ({
-    readCSVFile: jest.fn(),
-    processCSV: jest.fn(),
-}));
-
 import { readCSVFile, processCSV } from './../Utils/utils'; // Adjust the path to your actual code file
 
+jest.mock('fs');
+jest.mock('csv-parser');
+
+const FILE_PATH = 'transaction.csv';
+const MOCK_DATA = [
+    { transactionName: 'Test Transaction 1', title: 'Test 1', amount: '100', on: 'budget', username: 'user1', date: '2024-10-18' },
+    { transactionName: 'Test Transaction 2', title: 'Test 2', amount: '200', on: 'saving', username: 'user2', date: '2024-10-19' }
+];
+
 describe('CSV File Processing', () => {
+    let mockStream: any;
+
     beforeEach(() => {
         jest.clearAllMocks();
+        mockStream = {
+            pipe: jest.fn().mockReturnThis(),
+            on: jest.fn().mockImplementation((event, callback) => {
+                if (event === 'data') {
+                    MOCK_DATA.forEach(callback); 
+                }
+                if (event === 'end') {
+                    callback();
+                }
+                if (event === 'error') {
+                    callback(new Error('Stream error')); 
+                }
+                return mockStream;
+            }),
+        };
+
+        (fs.createReadStream as jest.Mock).mockReturnValue(mockStream);
+        (csv as jest.Mock).mockReturnValue(mockStream); 
     });
 
     test('should read CSV file and return data as array', async () => {
-        const mockData = [
-            { transactionName: 'Test Transaction 1', title: 'Test 1', amount: '100', on: 'budget', username: 'user1', date: '2024-10-18' },
-            { transactionName: 'Test Transaction 2', title: 'Test 2', amount: '200', on: 'saving', username: 'user2', date: '2024-10-19' }
-        ];
-        (readCSVFile as jest.Mock).mockResolvedValue(mockData);
-
-        const result = await readCSVFile('transaction.csv');
-        expect(result).toEqual(mockData);
-        expect(readCSVFile).toHaveBeenCalledWith('transaction.csv');
+        const result = await readCSVFile(FILE_PATH);
+        expect(result).toEqual(MOCK_DATA);
+        expect(fs.createReadStream).toHaveBeenCalledWith(FILE_PATH);
     });
 
     test('should process CSV file and perform transactions', async () => {
-        (processCSV as jest.Mock).mockResolvedValue('Added all transactions');
+        const mockTransaction = jest.spyOn(Transaction.prototype, 'doTransaction').mockResolvedValue('Transaction Done');
+
         const result = await processCSV();
         expect(result).toBe('Added all transactions');
-        expect(processCSV).toHaveBeenCalled();
+        expect(mockTransaction).toHaveBeenCalledTimes(2); 
     });
 
     test('should return an error message if CSV processing fails', async () => {
-        const mockError = new Error('Failed to process CSV');
-        (processCSV as jest.Mock).mockRejectedValue(mockError);
+        mockStream.on = jest.fn().mockImplementation((event, callback) => {
+            if (event === 'error') {
+                callback(new Error('Failed to process CSV'));
+            }
+            return mockStream;
+        });
 
-        // Call the processCSV function and handle the error
         const result = await processCSV().catch((e) => e.message);
-
-        // Assert the result is as expected
-        expect(result).toBe(mockError.message);
-        expect(processCSV).toHaveBeenCalled();
+        expect(result).toBe('Error occured: Failed to process CSV');
     });
 });
