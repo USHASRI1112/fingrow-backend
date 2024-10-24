@@ -1,0 +1,25 @@
+name: Fingrow
+
+on:
+  push:
+    branch:
+      - fingrow-3
+
+jobs:
+  job_1:
+    name: Starting and testing app
+    runs_on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+      - name: install dependencies
+        run: npm install 
+      - name: run the app
+        run: npm start
+      - name: run the tests
+        run: npm test 
+
+
+
+
+
