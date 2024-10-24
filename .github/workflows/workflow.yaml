@@ -19,7 +19,7 @@ jobs:
       - name: Install dependencies
         run: npm install 
       - name: Run the app
-        run: npm start
+        run: npm run dev
       - name: Run the tests
         run: npm test 
 
