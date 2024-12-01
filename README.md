@@ -51,14 +51,7 @@ Make sure you have the following installed on your machine:
     ```bash
     npm install
 
-## Running the App
-    To run the app:
-
-    ```bash
-    npm run dev
-
-
-## Running Tests:
-  To test 
+## Running App:
+  To run 
 ```bash
-npm test
+npm run dev
