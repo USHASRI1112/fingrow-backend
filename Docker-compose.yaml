@@ -1,0 +1,41 @@
+version: "3.3"
+services:
+  backend:
+    container_name: fingrow-backend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - fingrow-network
+    ports:
+      - 5050:5050
+    
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    restart: always
+    environment:
+      - MYSQL_INITDB_ROOT_PASSWORD = ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - 27017:27017
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' 
+      interval: 10s
+      timeout: 10s
+      retries: 5
+    volumes:
+      - /var/lib/mongodb:/data/db
+    env_file:
+      - .env
+    networks:
+      - fingrow-network
+  
+networks: 
+  fingrow-network:
+    driver: bridge
+    name: fingrow-network
+
+
