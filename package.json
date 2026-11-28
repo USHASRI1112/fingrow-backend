@@ -1,10 +1,10 @@
 {
   "name": "fingrow",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "index.ts",
   "scripts": {
     "test": "jest",
-    "dev": "nodemon index.ts"
+    "dev": "nodemon ./index.ts"
   },
   "author": "Usha",
   "license": "ISC",
